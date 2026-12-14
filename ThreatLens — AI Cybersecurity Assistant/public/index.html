@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreatLens — Cybersecurity Diagnosis & Recovery Assistant</title>
+  <meta name="description" content="Describe a suspicious message, link or incident. ThreatLens ranks every possible threat with a confidence score and gives you the exact steps to solve it." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">TL</div>
+        <div>
+          <h1>Threat<span>Lens</span></h1>
+          <p>Diagnose · Solve · Recover</p>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main">
+        <button class="nav-btn active" data-tab="dashboard"><span class="ico">◧</span>Dashboard</button>
+        <button class="nav-btn" data-tab="diagnose"><span class="ico">✦</span>Threat Diagnosis</button>
+        <button class="nav-btn" data-tab="scanner"><span class="ico">⌁</span>URL Scanner</button>
+        <button class="nav-btn" data-tab="recovery"><span class="ico">↻</span>Recovery Assistant</button>
+        <button class="nav-btn" data-tab="history"><span class="ico">☰</span>Scan History</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="health"><span id="health-dot" class="dot dot-wait"></span><span id="health-text">Checking API…</span></div>
+        <p>SSRF blocking, PII redaction and rate limiting are on for every request.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- Dashboard -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="hero card">
+          <div class="hero-copy">
+            <span class="eyebrow">Security command center</span>
+            <h2>Describe the problem. See every possibility. Get it solved.</h2>
+            <p>ThreatLens checks your description against 16 threat types, from phishing and UPI fraud to ransomware and SIM swaps. It gives each one a confidence score, explains why, and gives you step-by-step fixes.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-goto="diagnose">Diagnose a problem</button>
+              <button class="btn btn-ghost" data-goto="scanner">Scan a link</button>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="radar"><span></span><span></span><span></span><i></i></div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="card stat"><p>Total analyses</p><strong id="stat-total" class="c-cyan">0</strong></div>
+          <div class="card stat"><p>Threats detected</p><strong id="stat-threats" class="c-rose">0</strong></div>
+          <div class="card stat"><p>Safe URLs</p><strong id="stat-safe" class="c-emerald">0</strong></div>
+          <div class="card stat"><p>Avg. top confidence</p><strong id="stat-conf" class="c-violet">—</strong></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Recent activity</h3>
+            <div id="recent-list" class="recent"><p class="muted">No scans recorded yet.</p></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Threat types ThreatLens recognises</h3>
+            <div id="coverage" class="coverage"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Diagnosis -->
+      <section id="tab-diagnose" class="tab-panel hidden">
+        <header class="page-head">
+          <h2>Threat Diagnosis</h2>
+          <p>Describe what happened in your own words. Emails, phone numbers, OTPs, card numbers and API keys are removed before analysis.</p>
+        </header>
+        <form id="diagnose-form" class="card form">
+          <textarea id="diagnose-input" rows="4" maxlength="3000" placeholder="e.g. I got an SMS saying my SBI account will be blocked today unless I update KYC through a link. I clicked it and entered my OTP…"></textarea>
+          <div class="examples">
+            <span class="muted small">Try:</span>
+            <button type="button" class="chip" data-example="I got an SMS saying my bank account will be suspended today unless I verify my KYC through a link. I clicked it and entered my login password and OTP.">Bank KYC SMS</button>
+            <button type="button" class="chip" data-example="A popup on my laptop says my Windows is infected with a virus and to call Microsoft support at a toll-free number. The browser is locked in full screen.">Virus pop-up</button>
+            <button type="button" class="chip" data-example="My phone suddenly shows no service and I am not receiving OTPs. Then I got an email that my bank password was changed.">SIM stopped working</button>
+            <button type="button" class="chip" data-example="Someone on Telegram offered a part-time task job rating hotels. I earned a little, then they asked me to deposit money and now I can't withdraw unless I pay a tax.">Telegram task job</button>
+            <button type="button" class="chip" data-example="All my documents have a strange new extension and won't open. There is a readme.txt asking for bitcoin to decrypt them.">Files locked</button>
+          </div>
+          <div class="form-foot">
+            <span id="diagnose-count" class="muted small">0 / 3000</span>
+            <button type="submit" class="btn btn-primary" id="diagnose-btn">Analyze threat</button>
+          </div>
+        </form>
+        <div id="diagnose-result" class="result hidden"></div>
+      </section>
+
+      <!-- URL Scanner -->
+      <section id="tab-scanner" class="tab-panel hidden">
+        <header class="page-head">
+          <h2>URL Security Scanner</h2>
+          <p>Check a public link without opening it. ThreatLens looks at the URL's structure and its DNS record, then rates how likely each type of attack is. It never connects to the site.</p>
+        </header>
+        <form id="scanner-form" class="card form row">
+          <input id="scanner-input" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/login" class="mono" />
+          <button type="submit" class="btn btn-primary" id="scanner-btn">Scan URL</button>
+        </form>
+        <div class="examples pad-x">
+          <span class="muted small">Try:</span>
+          <button type="button" class="chip" data-url="http://paypa1-secure-login.xyz/verify/account">Lookalike PayPal</button>
+          <button type="button" class="chip" data-url="https://bit.ly/3xYz-free-prize">Short link</button>
+          <button type="button" class="chip" data-url="http://45.77.12.9/update/invoice.exe">Raw IP download</button>
+          <button type="button" class="chip" data-url="https://www.google.com">google.com</button>
+        </div>
+        <div id="scanner-result" class="result hidden"></div>
+      </section>
+
+      <!-- Recovery -->
+      <section id="tab-recovery" class="tab-panel hidden">
+        <header class="page-head">
+          <h2>Recovery Assistant</h2>
+          <p>Tell ThreatLens what went wrong and get a step-by-step recovery plan you can tick off as you go.</p>
+        </header>
+        <form id="recovery-form" class="card form row">
+          <input id="recovery-input" type="text" maxlength="500" placeholder="e.g. Clicked a phishing link and entered my Gmail password" />
+          <button type="submit" class="btn btn-violet" id="recovery-btn">Generate plan</button>
+        </form>
+        <div class="examples pad-x">
+          <span class="muted small">Try:</span>
+          <button type="button" class="chip" data-incident="My Instagram account was hacked and the recovery email was changed">Hacked Instagram</button>
+          <button type="button" class="chip" data-incident="Money was deducted from my account via UPI after I scanned a QR code to receive a refund">UPI QR fraud</button>
+          <button type="button" class="chip" data-incident="I installed AnyDesk and let a caller from 'Microsoft support' control my laptop">Gave remote access</button>
+        </div>
+        <div id="recovery-result" class="result hidden"></div>
+      </section>
+
+      <!-- History -->
+      <section id="tab-history" class="tab-panel hidden">
+        <header class="page-head split">
+          <div>
+            <h2>Scan History</h2>
+            <p>Your analyses are saved privately to this browser. Select a row to open it again.</p>
+          </div>
+          <div class="btn-row">
+            <button id="refresh-history" class="btn btn-ghost sm">Refresh</button>
+            <button id="clear-history" class="btn btn-danger sm">Clear all</button>
+          </div>
+        </header>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Type</th><th>Target</th><th>Result</th><th>Confidence</th><th>Severity</th></tr></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="foot muted small">ThreatLens gives guidance, not a guarantee. In an emergency involving money, contact your bank's fraud line straight away (in India, call 1930).</footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
